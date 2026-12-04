@@ -65,6 +65,35 @@ body {
   backface-visibility: hidden;
 }
 .frame img { display: block; width: 100%; height: 100%; max-width: 100%; }
+/* Games tab: a carousel of arcade cabinets, one per game; the one in focus is centred and lit */
+.arcade { position: fixed; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.7s; visibility: hidden; --w: 200px; }
+.arcade.show { opacity: 1; }
+.arcade.show .cab { pointer-events: auto; }
+.cab {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; width: var(--w); height: calc(var(--w) * 1.55);
+  display: flex; flex-direction: column; gap: calc(var(--w) * 0.05); padding: calc(var(--w) * 0.07);
+  background: linear-gradient(#1b1530, #0c0a16); color: var(--fg); text-decoration: none;
+  border: 2px solid var(--c, var(--amber)); border-radius: 12px 12px 4px 4px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), 0 0 36px rgba(255, 93, 143, 0.16);
+}
+.cab:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+.marquee {
+  display: block; padding: 6% 4%; border-radius: 4px; background: rgba(255, 185, 87, 0.08);
+  color: var(--c, var(--amber)); text-align: center; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+  font: 800 calc(var(--w) * 0.085) / 1.2 var(--font-display); letter-spacing: 0.02em;
+  text-shadow: 0 0 12px var(--c, var(--amber));
+}
+.screen {
+  flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 40%, #241a44, #05040a 75%); border: 1px solid var(--line);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.8);
+}
+.blink { font: 500 calc(var(--w) * 0.06) var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.cab.on .blink { color: var(--fg); animation: blink 1.1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.panel { display: flex; align-items: center; justify-content: center; gap: calc(var(--w) * 0.07); height: 16%; border-top: 1px solid var(--line); }
+.panel i { display: block; border-radius: 50%; width: calc(var(--w) * 0.08); height: calc(var(--w) * 0.08); background: var(--rose); }
+.panel i:first-child { background: var(--c, var(--amber)); width: calc(var(--w) * 0.11); height: calc(var(--w) * 0.11); box-shadow: 0 calc(var(--w) * 0.05) 0 calc(var(--w) * -0.035) var(--muted); }
 .vignette {
   position: fixed; inset: 0; pointer-events: none;
   background:
@@ -138,6 +167,7 @@ body.playing #field { cursor: none; }
 .hint.gone { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .caption, .hint, .links a, .forms button { transition: none; }
+  .cab.on .blink { animation: none; }
 }
 </style>
 
@@ -162,6 +192,7 @@ body.playing #field { cursor: none; }
     <figure class="frame"><img src="art/u5.webp" alt="Unbounded Collective portrait: a chef in a white hat" width="560" height="560"></figure>
   </div>
 </div>
+<div class="arcade" id="arcade"></div>
 <div class="vignette"></div>
 
 <div class="shell">
@@ -186,6 +217,7 @@ body.playing #field { cursor: none; }
       <button type="button" id="form-1" data-i="1" aria-pressed="false">on-chain</button>
       <button type="button" id="form-2" data-i="2" aria-pressed="false">art</button>
       <button type="button" id="form-3" data-i="3" aria-pressed="false">music box</button>
+      <button type="button" id="form-4" data-i="4" aria-pressed="false">games</button>
       <button type="button" class="toggle" id="auto-toggle" aria-label="Pause auto-advance" title="Pause auto-advance"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path id="auto-icon" d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor"/></svg></button>
     </div>
     <p class="hint" id="hint">Tap the word to play Starfall, or move to stir it.</p>
@@ -228,8 +260,17 @@ body.playing #field { cursor: none; }
     { eyebrow: "Hello, I'm", title: 'Krippy', line: 'Enterprise AI executive and crypto native.', flat: true, pitch: 0, ps: 0.12, pa: 1.2 },
     { eyebrow: 'Since 2013', title: 'On-chain', line: 'Hands-on in crypto for over a decade: DeFi lending and NFTs.', url: 'https://ethglobal.com/showcase/nightwatch-xy8rt', cta: 'See NightWatch, my ETHOnline 2026 build ↗', flat: true, pitch: 0, sway: 0.1, ps: 0.14, pa: 2.2 },
     { eyebrow: 'Unbounded Collective', title: 'Art', line: '88 portraits, each one of a kind. As featured on a Times Square billboard.', url: 'https://opensea.io/collection/unbounded-collective', cta: 'Collect one on OpenSea ↗', flat: true, pitch: 0, sway: 0.05, hold: 16, ps: 0.1, pa: 1.6 },
-    { eyebrow: 'Now playing', title: 'Music Box', line: 'Tap to start the music. Ideal for use in music therapy.', url: 'https://kripsterama.github.io/musicbox/', cta: 'Open Music Box ↗', flat: true, pitch: 0.3, ps: 0.3, pa: 2.4 }
+    { eyebrow: 'Now playing', title: 'Music Box', line: 'Tap to start the music. Ideal for use in music therapy.', url: 'https://kripsterama.github.io/musicbox/', cta: 'Open Music Box ↗', flat: true, pitch: 0.3, ps: 0.3, pa: 2.4 },
+    /* url and cta follow the game in focus on the carousel (see focusGame) */
+    { eyebrow: 'My first AI games', title: 'Games', line: '', flat: true, pitch: 0, sway: 0.05, ps: 0.35, pa: 1.8 }
   ];
+  /* the Games tab: add a game here and it gets its own cabinet on the carousel */
+  const GAMES = [
+    { name: 'Donkey Kong', url: 'https://kong.krippy.ai/' },
+    { name: 'Blobby Run', url: 'https://blobby.krippy.ai/' }
+  ];
+  const ARC = 4, ARC_STEP = 5;
+  forms[ARC].hold = Math.max(11, GAMES.length * ARC_STEP + 1);
   forms.forEach(f => { f.t = new Float32Array(N * 3); f.c = new Float32Array(N * 3); f.p = new Float32Array(N); });
 
   const put = (f, i, x, y, z, r, g, b, ph) => {
@@ -430,6 +471,82 @@ body.playing #field { cursor: none; }
     }
   }
 
+  /* ---------- the Games tab: a carousel of arcade cabinets (DOM) over a neon floor grid (particles) ---------- */
+  const elArcade = document.getElementById('arcade');
+  const cabs = GAMES.map((g, i) => {
+    const a = document.createElement('a');
+    a.className = 'cab'; a.href = g.url; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', `Play ${g.name}`);
+    a.style.setProperty('--c', i % 2 ? 'var(--rose)' : 'var(--amber)');
+    a.innerHTML = '<span class="marquee"></span><span class="screen"><span class="blink">Press start</span></span><span class="panel"><i></i><i></i><i></i></span>';
+    a.firstChild.textContent = g.name;
+    /* a cabinet off to the side comes into focus first; the one in focus opens its game */
+    a.addEventListener('click', e => { if (i !== arc.focus) { e.preventDefault(); focusGame(i); } });
+    a.addEventListener('focus', () => { let kb = true; try { kb = a.matches(':focus-visible'); } catch (e) {} if (kb && i !== arc.focus) focusGame(i); });
+    elArcade.appendChild(a);
+    return a;
+  });
+  const arc = { focus: 0, pos: 0, t: 0, w: 200, h: 310, top: 0.42, shown: false, off: 0 };
+  function focusGame(k, quiet) {
+    const n = GAMES.length, g = GAMES[(k + n) % n];
+    arc.focus = (k + n) % n; arc.t = 0;
+    forms[ARC].url = g.url; forms[ARC].cta = `Play ${g.name} ↗`;
+    cabs.forEach((c, i) => c.classList.toggle('on', i === arc.focus));
+    if (quiet || cur !== ARC || game.active) return;
+    /* the carousel changes the CTA every few seconds; keep it out of the live region so it doesn't chatter */
+    elCap.setAttribute('aria-live', 'off');
+    elGo.href = g.url; elGo.textContent = forms[ARC].cta; elGo.hidden = false;
+  }
+  focusGame(0, true);
+  function layoutArcade() {
+    const phone = W < 640;
+    arc.w = Math.round(phone ? Math.min(W * 0.42, H * 0.24) : Math.min(W * 0.16, H * 0.3, 230));
+    arc.h = arc.w * 1.55;
+    arc.top = phone ? 0.36 : 0.42;
+    elArcade.style.setProperty('--w', arc.w + 'px');
+  }
+  function tickArcade(dt) {
+    const want = cur === ARC;
+    if (want !== arc.shown) {
+      arc.shown = want; arc.off = performance.now();
+      if (want) { arc.pos = arc.focus; arc.t = 0; elArcade.style.visibility = 'visible'; }
+      elArcade.classList.toggle('show', want);
+    }
+    if (!want) {
+      if (elArcade.style.visibility !== 'hidden' && performance.now() - arc.off > 800) elArcade.style.visibility = 'hidden';
+      if (elArcade.style.visibility === 'hidden') return;
+    } else if (!reduce && !paused && !ptr.down && GAMES.length > 1 && (arc.t += dt) > ARC_STEP) focusGame(arc.focus + 1);
+    arc.pos = reduce ? arc.focus : arc.pos + (arc.focus - arc.pos) * Math.min(1, dt * 4);
+    const cy = H * arc.top, gap = arc.w * (W < 640 ? 1.12 : 1.3);
+    cabs.forEach((c, i) => {
+      const d = i - arc.pos, ad = Math.min(1, Math.abs(d));
+      const bob = reduce ? 0 : Math.sin(time * 0.8 + i * 1.9) * arc.w * 0.02;
+      c.style.zIndex = 10 - Math.round(Math.abs(d) * 2);
+      c.style.filter = `brightness(${(1 - ad * 0.5).toFixed(3)})`;
+      c.style.transform = `translate(${(W / 2 + d * gap - arc.w / 2).toFixed(1)}px, ${(cy - arc.h / 2 + bob).toFixed(1)}px) perspective(900px) rotateY(${(-d * 22).toFixed(2)}deg) scale(${(1 - ad * 0.22).toFixed(3)})`;
+    });
+  }
+  /* the floor: a neon grid running to the horizon, with a few stars above */
+  function buildArcade(f) {
+    const z0 = -0.9, z1 = 8, pf0 = 1 / (1 + z0 / D), yF = -(H * (0.97 - CY)) / (pf0 * S);
+    const hw = Math.max(ax * 1.6, 1.4), sx = 0.32, M = Math.ceil(hw / sx), K = 16;
+    const Rr = [1.0, 0.32, 0.56], Vv = [0.56, 0.42, 1.0];
+    for (let i = 0; i < N; i++) {
+      const s = R();
+      if (s < 0.4) {                                   /* lines running to the horizon */
+        const m = ((R() * (2 * M + 1)) | 0) - M, z = z0 + R() * (z1 - z0), t = (z - z0) / (z1 - z0);
+        put(f, i, m * sx + J(0.006), yF + J(0.006), z, Vv[0] + (Rr[0] - Vv[0]) * (1 - t), Vv[1], Vv[2], -1);
+      } else if (s < 0.75) {                           /* cross lines; the pulse rolls toward you */
+        const k = (R() * K) | 0, z = z0 + (z1 - z0) * k / K;
+        put(f, i, (R() * 2 - 1) * hw, yF + J(0.006), z + J(0.01), Rr[0], Rr[1], Rr[2], 1 - k / K);
+      } else if (s < 0.85) {                           /* horizon glow */
+        put(f, i, (R() * 2 - 1) * hw * 1.4, yF + R() * R() * 0.25, z1 + J(0.3), 1.0, 0.72, 0.28, -1);
+      } else {                                         /* stars */
+        put(f, i, (R() * 2 - 1) * ax * 1.1, R() * ay * 1.1, J(1.5), 0.5, 0.45, 0.8, -1);
+      }
+    }
+  }
+
   /* ---------- NFTs orbiting the ape on the On-chain tab ---------- */
   const ONCHAIN = 1;
   const nftEls = [...document.querySelectorAll('#orbit .nft')];
@@ -563,7 +680,7 @@ body.playing #field { cursor: none; }
       }
     }
   }
-  const builders = [buildWord, buildHalo, buildGallery, buildMusic];
+  const builders = [buildWord, buildHalo, buildGallery, buildMusic, buildArcade];
   const buildAll = () => builders.forEach((b, i) => b(forms[i]));
 
   /* ---------- renderer ---------- */
@@ -659,6 +776,7 @@ body.playing #field { cursor: none; }
       if (f.url) { elGo.href = f.url; elGo.textContent = f.cta; elGo.hidden = false; } else elGo.hidden = true;
       elCap.classList.remove('swap'); };
     btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+    if (!game.active) elCap.setAttribute('aria-live', 'polite');
     if (reduce) apply(); else { elCap.classList.add('swap'); setTimeout(apply, 230); }
   }
   function setForm(i, scatter) {
@@ -787,6 +905,7 @@ body.playing #field { cursor: none; }
     draw(fadeA);
     if (apeView.tick) apeView.tick(dt);
     tickGallery(dt);
+    tickArcade(dt);
     tickOrbit(dt);
   }
 
@@ -1102,6 +1221,7 @@ body.playing #field { cursor: none; }
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     S = Math.min(W * 0.44, H * 0.5); ax = W / 2 / S; ay = H / 2 / S;
     layoutGallery();
+    layoutArcade();
     layoutOrbit();
     if (rebuild) buildAll();
     clearAll();
