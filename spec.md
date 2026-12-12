@@ -1,7 +1,7 @@
 # krippy.ai — Spec
 
 Personal landing page for Krippy (Anil Kripalani): "Enterprise AI executive and crypto native."
-A single full-screen, interactive particle field that morphs between four "forms" (tabs).
+A single full-screen, interactive particle field that morphs between five "forms" (tabs).
 
 Planned and proposed work lives in [features.md](features.md).
 
@@ -17,7 +17,7 @@ Planned and proposed work lives in [features.md](features.md).
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole site: markup, CSS and JS in one file (~1,140 lines) |
+| `index.html` | The whole site: markup, CSS and JS in one file (~1,260 lines) |
 | `ape-model.js` | The 3D ape bust as a base64 GLB (`window.APE_GLB`, ~4.5 MB), loaded async after the page is up |
 | `art/u1–u5.webp` | Unbounded Collective portraits for the Art gallery wall |
 | `nft/n1–n6.webp` | NFTs that orbit the ape on the On-chain tab |
@@ -36,9 +36,9 @@ Planned and proposed work lives in [features.md](features.md).
 - A hint line under the switches that disappears after the first interaction.
 - Dark only, by design (`color-scheme: dark`). Palette tokens on `:root`: ink `#08070f`, fg `#f3eefb`, muted, amber `#ffb957`, rose `#ff5d8f`.
 
-## The four forms (tabs)
+## The five forms (tabs)
 
-Defined in the `forms` array in `index.html` (~line 227). Buttons are `#form-0`…`#form-3` with `data-i`.
+Defined in the `forms` array in `index.html` (~line 259). Buttons are `#form-0`…`#form-4` with `data-i`.
 
 | # | Button | Eyebrow / Title | Visual | CTA |
 |---|---|---|---|---|
@@ -46,6 +46,15 @@ Defined in the `forms` array in `index.html` (~line 227). Buttons are `#form-0`�
 | 1 | on-chain | "Since 2013" / On-chain | 3D ape model with a light halo; NFTs from `nft/` orbit it | NightWatch on ETHGlobal (ETHOnline 2026 build) |
 | 2 | art | "Unbounded Collective" / Art | Five portraits on a curved CSS-3D gallery wall with gallery light and motes; holds longer (16 s) | Collection on OpenSea |
 | 3 | music box | "Now playing" / Music Box | Particle music box (pinned drum, comb, notes) | https://kripsterama.github.io/musicbox/ |
+| 4 | games | "My first AI games" / Games | Carousel of arcade cabinets over a neon floor grid; holds `GAMES.length × 5 + 1` s (min 11 s) | "Play <game> ↗" for the game in focus |
+
+## Games tab
+
+- Games are listed in the `GAMES` array (name and URL) right after `forms`. Adding an entry adds a cabinet; nothing else to change. Today: Donkey Kong (https://kong.krippy.ai/) and Blobby Run (https://blobby.krippy.ai/).
+- The cabinets are DOM (`#arcade`, CSS-drawn, no images). The particles form only the floor grid, horizon glow and stars (`buildArcade`).
+- One cabinet is in focus at a time: centred, lit, "Press start" blinking. The carousel moves to the next game every 5 s (`ARC_STEP`), unless auto-advance is paused, the pointer is down, or reduced motion is on.
+- The caption CTA always links to the game in focus (`focusGame`). Clicking a side cabinet brings it into focus; clicking the one in focus opens its game in a new tab. Keyboard focus on a cabinet also brings it into focus.
+- The tab remembers which game was last in focus.
 
 ## How switching works
 
@@ -80,5 +89,6 @@ The page always starts on form 0 (`start()` seeds from `forms[0]`). The URL neve
 ## Accessibility notes
 
 - Form switches are a `role="group"` of buttons with `aria-pressed`.
-- Caption is `aria-live="polite"`; it is set to `off` during Starfall to avoid spamming screen readers.
+- Caption is `aria-live="polite"`; it is set to `off` during Starfall, and while the Games carousel changes the CTA, to avoid spamming screen readers. Every tab change sets it back to `polite`.
+- Each arcade cabinet is a link labelled "Play <game>".
 - All gallery and NFT images have descriptive `alt` text.
