@@ -54,6 +54,7 @@ Defined in the `forms` array in `index.html` (~line 259). Buttons are `#form-0`â
 - The cabinets are DOM (`#arcade`, CSS-drawn, no images). The particles form only the floor grid, horizon glow and stars (`buildArcade`).
 - One cabinet is in focus at a time: centred, lit, "Press start" blinking. The carousel moves to the next game every 5 s (`ARC_STEP`), unless auto-advance is paused, the pointer is down, or reduced motion is on.
 - The caption CTA always links to the game in focus (`focusGame`). Clicking a side cabinet brings it into focus; clicking the one in focus opens its game in a new tab. Keyboard focus on a cabinet also brings it into focus.
+- Swiping left or right (at least 40 px, mostly sideways), on a cabinet or anywhere on the field, moves the carousel: left brings in the next game, right the previous one. The end of a swipe never opens a game.
 - The tab remembers which game was last in focus.
 
 ## How switching works
