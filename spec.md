@@ -22,6 +22,8 @@ Planned and proposed work lives in [features.md](features.md).
 | `art/u1–u5.webp` | Unbounded Collective portraits for the Art gallery wall |
 | `nft/n1–n6.webp` | NFTs that orbit the ape on the On-chain tab |
 | `CNAME` | Custom domain for GitHub Pages |
+| `sitemap.xml` | Sitemap for search engines. Lists only `https://krippy.ai/`, since the site is one page and tabs have no URLs of their own. Add an entry here if a page gets its own URL |
+| `robots.txt` | Allows all crawlers and points them to `sitemap.xml` |
 
 ## External dependencies
 
